@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nesibe Mobile Bonus</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>NESIBE MOBILE</h1>
+    <p>BONUS ULGAMY</p>
+</header>
+
+<main>
+    <section id="login">
+        <h2>Satyjy girişi</h2>
+        <input type="text" id="username" placeholder="Login">
+        <input type="password" id="password" placeholder="Parol">
+        <button onclick="login()">Girmek</button>
+    </section>
+
+    <section id="dashboard" style="display:none;">
+        <h2>Müşderi bonuslary</h2>
+
+        <input type="tel" id="phone" placeholder="Müşderiniň telefon belgisi">
+
+        <h3>Bonus görnüşini saýla</h3>
+        <div id="points">
+            <button onclick="addPoints(20)">20 manat</button>
+            <button onclick="addPoints(30)">30 manat</button>
+            <button onclick="addPoints(40)">40 manat</button>
+            <button onclick="addPoints(50)">50 manat</button>
+            <button onclick="addPoints(60)">60 manat</button>
+            <button onclick="addPoints(70)">70 manat</button>
+            <button onclick="addPoints(80)">80 manat</button>
+            <button onclick="addPoints(100)">100 manat</button>
+        </div>
+
+        <button onclick="logout()">Çykmak</button>
+    </section>
+</main>
+
+<footer>
+    <p>© 2026 Nesibe Mobile</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
