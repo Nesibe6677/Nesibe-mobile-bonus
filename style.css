@@ -3,134 +3,171 @@
     box-sizing: border-box;
 }
 
+:root {
+    --gold: #e8bd67;
+    --gold-light: #ffe4a3;
+    --dark: #080d18;
+    --panel: #111b2d;
+    --text: #f7f4ed;
+    --muted: #9da9bd;
+}
+
 body {
     margin: 0;
-    padding: 0;
+    min-height: 100vh;
     font-family: Arial, sans-serif;
-    background: #080d18;
-    color: #ffffff;
+    color: var(--text);
     text-align: center;
+    background:
+        radial-gradient(ellipse at 50% 0%, #263653 0%, transparent 55%),
+        linear-gradient(160deg, #080d18, #101a2b 55%, #080d18);
 }
 
 header {
-    padding: 38px 15px;
-    background: linear-gradient(145deg, #101d35, #172b4b);
-    border-bottom: 2px solid #d5aa45;
-    box-shadow: 0 5px 25px #0008;
+    padding: 38px 15px 32px;
+    background: linear-gradient(135deg, #18263d, #0b1220);
+    border-bottom: 1px solid #b78b42;
+    box-shadow: 0 12px 35px #0008;
 }
 
 header h1 {
     margin: 0;
-    font-size: 32px;
+    font-size: clamp(27px, 7vw, 39px);
     font-weight: 900;
     letter-spacing: 3px;
-    color: #f0c76a;
+    color: var(--gold-light);
+    text-shadow: 0 3px 18px #e8bd6740;
 }
 
 header p {
-    margin-top: 12px;
-    color: #ffffff;
-    letter-spacing: 5px;
-    font-size: 13px;
+    margin: 12px 0 0;
+    color: #d6c49d;
+    font-size: 11px;
     font-weight: bold;
+    letter-spacing: 4px;
 }
 
 main {
     width: 100%;
-    max-width: 500px;
+    max-width: 520px;
     margin: 30px auto;
-    padding: 16px;
+    padding: 15px;
 }
 
 section {
-    background: linear-gradient(145deg, #18243a, #101a2d);
-    padding: 25px 20px;
+    padding: 28px 20px;
+    border-radius: 25px;
     border: 1px solid #34445e;
-    border-radius: 22px;
-    box-shadow: 0 12px 35px #0008;
+    background: linear-gradient(145deg, #19263b, #101827);
+    box-shadow: 0 20px 50px #0008;
 }
 
 h2 {
-    color: #f0c76a;
-    font-size: 24px;
+    margin: 0 0 25px;
+    color: var(--gold-light);
+    font-size: 25px;
 }
 
 h3 {
-    color: #e8c477;
-    margin-top: 25px;
+    margin: 30px 0 14px;
+    color: #e8c987;
+    font-size: 16px;
 }
 
 input {
     width: 100%;
-    padding: 16px;
-    margin: 10px 0;
-    border-radius: 12px;
-    border: 1px solid #465875;
-    background: #0b1322;
+    padding: 17px;
+    margin: 8px 0;
+    border: 1px solid #52617a;
+    border-radius: 14px;
+    outline: none;
+    background: #0a1220;
     color: white;
     font-size: 16px;
-    outline: none;
+    text-align: center;
+}
+
+input::placeholder {
+    color: #8491a7;
 }
 
 input:focus {
-    border-color: #e4bb60;
-    box-shadow: 0 0 10px #e4bb6033;
-}
-
-button {
-    background: linear-gradient(135deg, #f3d17e, #c99a37);
-    color: #172033;
-    border: none;
-    padding: 14px 20px;
-    margin: 7px;
-    border-radius: 12px;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 4px 12px #0005;
-    transition: 0.2s;
-}
-
-button:active {
-    transform: scale(0.95);
+    border-color: var(--gold);
+    box-shadow: 0 0 18px #e8bd6730;
 }
 
 #points {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    gap: 12px;
     margin-top: 18px;
 }
 
+button {
+    min-height: 49px;
+    padding: 13px 16px;
+    margin: 6px;
+    border: 1px solid #e8bd67;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #ffe5a5, #c99a45);
+    color: #171b24;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 5px 16px #0005;
+    transition: transform .18s, filter .18s;
+}
+
+button:active {
+    transform: scale(.96);
+    filter: brightness(.9);
+}
+
 #points button {
-    min-height: 55px;
+    min-height: 60px;
+    margin: 0;
     font-size: 16px;
 }
 
-#dashboard > button {
-    background: #263650;
-    color: #ffffff;
-    border: 1px solid #d5aa45;
-    margin-top: 25px;
+#points button:hover {
+    filter: brightness(1.12);
+}
+
+section > button {
+    width: calc(100% - 12px);
+    margin: 7px 6px;
+}
+
+#result {
+    white-space: pre-line;
+    margin-top: 22px;
+    padding: 17px;
+    border: 1px solid #b78b4260;
+    border-radius: 15px;
+    background: #0a1220;
+    color: #f6dfaa;
+    font-size: 15px;
+    line-height: 1.9;
+    text-align: left;
 }
 
 footer {
-    color: #9daac0;
-    padding: 25px;
-    font-size: 13px;
-    letter-spacing: 1px;
+    padding: 25px 10px;
+    color: #8491a7;
+    font-size: 12px;
+    letter-spacing: 2px;
 }
 
 @media (max-width: 380px) {
-    header h1 {
-        font-size: 26px;
-    }
-
     main {
         padding: 10px;
     }
 
     section {
-        padding: 20px 14px;
+        padding: 23px 14px;
+    }
+
+    header p {
+        letter-spacing: 2px;
     }
 }
