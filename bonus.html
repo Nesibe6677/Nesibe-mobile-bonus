@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nesibe Mobile Bonus</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>NESIBE MOBILE</h1>
+    <p>PREMIUM BONUS ULGAMY</p>
+</header>
+
+<main>
+<section>
+    <h2>Müşderi bonuslary</h2>
+
+    <input type="tel" id="phone" placeholder="Müşderiniň telefon belgisi">
+
+    <h3>Bonus saýla</h3>
+
+    <div id="points">
+        <button onclick="addPoints(20)">20 manat</button>
+        <button onclick="addPoints(30)">30 manat</button>
+        <button onclick="addPoints(40)">40 manat</button>
+        <button onclick="addPoints(50)">50 manat</button>
+        <button onclick="addPoints(60)">60 manat</button>
+        <button onclick="addPoints(70)">70 manat</button>
+        <button onclick="addPoints(80)">80 manat</button>
+        <button onclick="addPoints(100)">100 manat</button>
+    </div>
+
+    <h3>Müşderiniň balyny barla</h3>
+    <button onclick="showPoints()">Balymy görkez</button>
+
+    <h3>Mugt sowgatlar</h3>
+    <button onclick="redeem('glass')">Mugt gorag aýnasy</button>
+    <button onclick="redeem('case')">Mugt çehol</button>
+
+    <p id="result"></p>
+</section>
+</main>
+
+<footer>
+    NESIBE MOBILE © 2026
+</footer>
+
+<script src="script.js"></script>
+
+<script>
+function showPoints() {
+    const phone = document.getElementById("phone").value.trim();
+    const data = getCustomerPoints(phone);
+    let result = "Müşderiniň bonuslary:\n";
+
+    for (const amount of [20,30,40,50,60,70,80,100]) {
+        result += amount + " manat: " + (data[amount] || 0) + " bal\n";
+    }
+
+    document.getElementById("result").innerText = result;
+}
+
+function redeem(type) {
+    const phone = document.getElementById("phone").value.trim();
+    const amount = prompt("Haýsy baha derejesindäki bal ulanylsyn? (20, 30, 40, 50, 60, 70, 80, 100)");
+
+    if (![20,30,40,50,60,70,80,100].includes(Number(amount))) {
+        alert("Dogry baha giriziň!");
+        return;
+    }
+
+    redeemBonus(phone, Number(amount), type);
+    showPoints();
+}
+</script>
+
+</body>
+</html>
