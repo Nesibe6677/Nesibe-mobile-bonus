@@ -1,6 +1,6 @@
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDwZcL6GyofFegiSqzESCSz9MkEAHGPiU",
+  apiKey: "AIzaSyDwZcLZ6GyofFegiSqzESCSz9MkEAHGPiU",
   authDomain: "nesibe-mobile-bonus.firebaseapp.com",
   projectId: "nesibe-mobile-bonus",
   storageBucket: "nesibe-mobile-bonus.firebasestorage.app",
