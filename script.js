@@ -58,7 +58,7 @@ async function login() {
 
     alert("Hoş geldiňiz!");
   } catch (error) {
-    alert("Giriş şowsuz boldy. Email we paroly barlaň.");
+    alert("Ýalňyşlyk: " + error.code + " — " + error.message);
   }
 }
 
