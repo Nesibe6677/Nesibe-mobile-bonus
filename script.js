@@ -1,93 +1,163 @@
 
-function login() {
-    const username = document.getElementById("username").value.trim();
-    const password = document.getElementById("password").value.trim();
+const firebaseConfig = {
+  apiKey: "AIzaSyDwZcL6GyofFegiSqzESCSz9MkEAHGPiU",
+  authDomain: "nesibe-mobile-bonus.firebaseapp.com",
+  projectId: "nesibe-mobile-bonus",
+  storageBucket: "nesibe-mobile-bonus.firebasestorage.app",
+  messagingSenderId: "834230756069",
+  appId: "1:834230756069:web:0729a4d5468ba69a736a0c",
+  measurementId: "G-13VLK74VF6"
+};
 
-    if (!username || !password) {
-        alert("Login we parol giriziň!");
-        return;
-    }
+let auth;
+let db;
 
-    localStorage.setItem("nesibeUser", username);
+function loadFirebaseScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+}
+
+const firebaseReady = (async () => {
+  await loadFirebaseScript(
+    "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"
+  );
+  await loadFirebaseScript(
+    "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"
+  );
+  await loadFirebaseScript(
+    "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"
+  );
+
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.firestore();
+})();
+
+const denominations = [20, 30, 40, 50, 60, 70, 80, 100];
+
+async function login() {
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value.trim();
+
+  if (!username || !password) {
+    alert("Email we parol giriziň!");
+    return;
+  }
+
+  try {
+    await firebaseReady;
+    await auth.signInWithEmailAndPassword(username, password);
 
     document.getElementById("login").style.display = "none";
     document.getElementById("dashboard").style.display = "block";
 
-    alert("Hoş geldiňiz, " + username + "!");
+    alert("Hoş geldiňiz!");
+  } catch (error) {
+    alert("Giriş şowsuz boldy. Email we paroly barlaň.");
+  }
 }
 
-function logout() {
-    document.getElementById("login").style.display = "block";
-    document.getElementById("dashboard").style.display = "none";
+async function logout() {
+  await firebaseReady;
+  await auth.signOut();
+
+  document.getElementById("login").style.display = "block";
+  document.getElementById("dashboard").style.display = "none";
 }
 
-const denominations = [20, 30, 40, 50, 60, 70, 80, 100];
+async function addPoints(amount) {
+  await firebaseReady;
 
-function getBonusData() {
-    return JSON.parse(localStorage.getItem("nesibeBonusData") || "{}");
+  if (!auth.currentUser) {
+    alert("Ilki ulgama giriň!");
+    return;
+  }
+
+  const phone = document.getElementById("phone").value.trim();
+
+  if (!phone) {
+    alert("Müşderiniň telefon belgisini giriziň!");
+    return;
+  }
+
+  try {
+    const customer = db.collection("customers").doc(phone);
+
+    await db.runTransaction(async (transaction) => {
+      const doc = await transaction.get(customer);
+      const data = doc.exists ? doc.data() : {};
+      const points = data.points || {};
+
+      points[amount] = (points[amount] || 0) + 1;
+
+      transaction.set(customer, {
+        phone: phone,
+        points: points
+      }, { merge: true });
+    });
+
+    alert(phone + " belgili müşderä " + amount + " manatlyk 1 bal goşuldy.");
+  } catch (error) {
+    alert("Ýalňyşlyk: " + error.message);
+  }
 }
 
-function saveBonusData(data) {
-    localStorage.setItem("nesibeBonusData", JSON.stringify(data));
+async function getCustomerPoints(phone) {
+  await firebaseReady;
+
+  const doc = await db.collection("customers").doc(phone).get();
+
+  if (!doc.exists) return {};
+  return doc.data().points || {};
 }
 
-function addPoints(amount) {
-    const phone = document.getElementById("phone").value.trim();
+async function redeemBonus(phone, amount, type) {
+  await firebaseReady;
 
-    if (!phone) {
-        alert("Müşderiniň telefon belgisini giriziň!");
-        return;
-    }
+  if (!auth.currentUser) {
+    alert("Ilki ulgama giriň!");
+    return;
+  }
 
-    const data = getBonusData();
+  if (!phone) {
+    alert("Telefon belgisini giriziň!");
+    return;
+  }
 
-    if (!data[phone]) {
-        data[phone] = {};
-    }
+  const required = type === "glass" ? 5 : 8;
+  const customer = db.collection("customers").doc(phone);
 
-    if (!data[phone][amount]) {
-        data[phone][amount] = 0;
-    }
+  try {
+    await db.runTransaction(async (transaction) => {
+      const doc = await transaction.get(customer);
 
-    data[phone][amount]++;
+      if (!doc.exists) {
+        throw new Error("Müşderi tapylmady!");
+      }
 
-    saveBonusData(data);
+      const points = doc.data().points || {};
+      const current = points[amount] || 0;
+
+      if (current < required) {
+        throw new Error("Bu sowgat üçin " + required + " bal gerek!");
+      }
+
+      points[amount] = current - required;
+
+      transaction.update(customer, { points: points });
+    });
 
     alert(
-        phone + " belgili müşderä " +
-        amount + " manatlyk 1 bonus berildi.\n" +
-        "Jemi: " + data[phone][amount] + " bal."
+      "Gutlaýarys!\n" +
+      (type === "glass" ? "Gorag aýnasy" : "Çehol") +
+      " mugt berildi.\nUlanylan bal: " + required
     );
-}
-
-function getCustomerPoints(phone) {
-    const data = getBonusData();
-    return data[phone] || {};
-}
-
-function redeemBonus(phone, amount, type) {
-    const data = getBonusData();
-
-    if (!data[phone] || !data[phone][amount]) {
-        alert("Bonus ýeterlik däl!");
-        return;
-    }
-
-    const required = type === "glass" ? 5 : 8;
-
-    if (data[phone][amount] < required) {
-        alert("Bu sowgat üçin " + required + " bal gerek!");
-        return;
-    }
-
-    data[phone][amount] -= required;
-    saveBonusData(data);
-
-    const gift = type === "glass" ? "Gorag aýnasy" : "Çehol";
-
-    alert(
-        "Gutlaýarys!\n" +
-        gift + " mugt berildi.\n" +
-        "Ulanylan bal: " + required
-    );
+  } catch (error) {
+    alert(error.message);
+  }
 }
