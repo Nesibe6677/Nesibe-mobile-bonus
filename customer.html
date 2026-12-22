@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nesibe Mobile — Meniň QR kodum</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.qr-card {
+    background: white;
+    padding: 25px;
+    margin: 25px auto;
+    max-width: 360px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 5px 20px #0002;
+}
+#qrcode {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>NESIBE MOBILE</h1>
+<p>MENIŇ ŞAHSY BONUS QR KODUM</p>
+</header>
+
+<main>
+<section class="qr-card">
+<h2>Müşderi belgisi</h2>
+
+<input type="tel" id="phone" placeholder="Telefon belgiňiz">
+
+<button onclick="createQR()">QR kodumy görkez</button>
+
+<div id="qrcode"></div>
+<p id="result"></p>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+function createQR() {
+    const phone = document.getElementById("phone").value.trim();
+
+    if (!phone) {
+        alert("Telefon belgiňizi giriziň!");
+        return;
+    }
+
+    document.getElementById("qrcode").innerHTML = "";
+
+    new QRCode(document.getElementById("qrcode"), {
+        text: phone,
+        width: 220,
+        height: 220
+    });
+
+    document.getElementById("result").innerText =
+        "Şahsy QR koduňyz taýýar. Dükanda satyja görkeziň.";
+}
+</script>
+
+</body>
+</html>
