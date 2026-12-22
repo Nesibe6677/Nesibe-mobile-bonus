@@ -4,66 +4,207 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nesibe Mobile — Meniň QR kodum</title>
-<link rel="stylesheet" href="style.css">
+<title>Nesibe Mobile — Müşderi</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-.qr-card {
-    background: white;
-    padding: 25px;
-    margin: 25px auto;
-    max-width: 360px;
-    border-radius: 20px;
-    text-align: center;
-    box-shadow: 0 5px 20px #0002;
+body {
+  margin:0;
+  padding:25px 15px;
+  font-family:Arial,sans-serif;
+  background:#101522;
+  color:white;
+  text-align:center;
 }
-#qrcode {
-    display: flex;
-    justify-content: center;
-    margin: 20px 0;
+.card {
+  max-width:420px;
+  margin:30px auto;
+  padding:25px 18px;
+  background:#20283a;
+  border-radius:20px;
 }
+h1 {color:#f3c76a;}
+input {
+  box-sizing:border-box;
+  width:100%;
+  padding:15px;
+  margin:10px 0;
+  border-radius:10px;
+  border:1px solid #777;
+  font-size:17px;
+}
+button {
+  width:100%;
+  padding:15px;
+  margin:8px 0;
+  border:0;
+  border-radius:10px;
+  background:#e9bd62;
+  color:#171717;
+  font-size:17px;
+  font-weight:bold;
+}
+#qr {
+  display:flex;
+  justify-content:center;
+  background:white;
+  padding:15px;
+  width:max-content;
+  margin:20px auto;
+  border-radius:12px;
+}
+#account {display:none;}
+#status {white-space:pre-line;color:#ffd780;}
 </style>
 </head>
 <body>
 
-<header>
 <h1>NESIBE MOBILE</h1>
-<p>MENIŇ ŞAHSY BONUS QR KODUM</p>
-</header>
+<p>ŞAHSY BONUS KODY</p>
 
-<main>
-<section class="qr-card">
-<h2>Müşderi belgisi</h2>
+<div class="card" id="login">
+  <h2>Müşderi girişi</h2>
+  <p>Telefon belgiňizi halkara formatda ýazyň.</p>
+  <input id="phone" type="tel" placeholder="+993..." autocomplete="tel">
+  <div id="recaptcha-container"></div>
+  <button onclick="sendCode()">SMS kod iber</button>
 
-<input type="tel" id="phone" placeholder="Telefon belgiňiz">
+  <div id="verify" style="display:none;">
+    <input id="smsCode" type="text" inputmode="numeric"
+      placeholder="SMS kody">
+    <button onclick="verifyCode()">Tassyklamak</button>
+  </div>
+  <p id="status"></p>
+</div>
 
-<button onclick="createQR()">QR kodumy görkez</button>
-
-<div id="qrcode"></div>
-<p id="result"></p>
-</section>
-</main>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<div class="card" id="account">
+  <h2>Hoş geldiňiz!</h2>
+  <p>Siziň şahsy QR koduňyz:</p>
+  <div id="qr"></div>
+  <p id="customerPhone"></p>
+  <p>Bonus almak üçin şu QR kody satyja görkeziň.</p>
+  <button onclick="logout()">Ulgamdan çyk</button>
+</div>
 
 <script>
-function createQR() {
-    const phone = document.getElementById("phone").value.trim();
+const firebaseConfig = {
+  apiKey: "AIzaSyDwZcL6GyofFegiSqzESCSz9MkEAHGPiU",
+  authDomain: "nesibe-mobile-bonus.firebaseapp.com",
+  projectId: "nesibe-mobile-bonus",
+  storageBucket: "nesibe-mobile-bonus.firebasestorage.app",
+  messagingSenderId: "834230756069",
+  appId: "1:834230756069:web:0729a4d5468ba69a736a0c",
+  measurementId: "G-13VLK74VF6"
+};
 
-    if (!phone) {
-        alert("Telefon belgiňizi giriziň!");
-        return;
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let confirmationResult = null;
+let recaptchaVerifier = null;
+
+async function sendCode() {
+  const phone = document.getElementById("phone").value.trim();
+  const status = document.getElementById("status");
+
+  if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+    status.innerText = "Telefon belgisini +993... görnüşinde giriziň.";
+    return;
+  }
+
+  try {
+    status.innerText = "SMS iberilýär...";
+
+    if (recaptchaVerifier) {
+      recaptchaVerifier.clear();
     }
 
-    document.getElementById("qrcode").innerHTML = "";
+    recaptchaVerifier = new firebase.auth.RecaptchaVerifier(
+      "recaptcha-container",
+      { size: "normal" },
+      auth
+    );
 
-    new QRCode(document.getElementById("qrcode"), {
-        text: phone,
-        width: 220,
-        height: 220
+    await recaptchaVerifier.render();
+
+    confirmationResult = await auth.signInWithPhoneNumber(
+      phone,
+      recaptchaVerifier
+    );
+
+    document.getElementById("verify").style.display = "block";
+    status.innerText = "SMS kody iberildi. Kody giriziň.";
+  } catch (error) {
+    status.innerText = "Ýalňyşlyk: " + error.message;
+  }
+}
+
+async function verifyCode() {
+  const code = document.getElementById("smsCode").value.trim();
+
+  if (!confirmationResult || !code) {
+    document.getElementById("status").innerText =
+      "SMS koduny giriziň.";
+    return;
+  }
+
+  try {
+    document.getElementById("status").innerText =
+      "Tassyklanylýar...";
+
+    await confirmationResult.confirm(code);
+  } catch (error) {
+    document.getElementById("status").innerText =
+      "Kod nädogry ýa-da möhleti geçdi. Täzeden synanyşyň.";
+  }
+}
+
+auth.onAuthStateChanged(async (user) => {
+  if (!user || !user.phoneNumber) {
+    document.getElementById("login").style.display = "block";
+    document.getElementById("account").style.display = "none";
+    return;
+  }
+
+  try {
+    const phone = user.phoneNumber;
+    const customer = db.collection("customers").doc(phone);
+    const doc = await customer.get();
+
+    if (!doc.exists) {
+      await customer.set({
+        phone: phone,
+        points: {},
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+
+    document.getElementById("login").style.display = "none";
+    document.getElementById("account").style.display = "block";
+    document.getElementById("customerPhone").innerText = phone;
+
+    const qr = document.getElementById("qr");
+    qr.innerHTML = "";
+
+    new QRCode(qr, {
+      text: phone,
+      width: 230,
+      height: 230
     });
 
-    document.getElementById("result").innerText =
-        "Şahsy QR koduňyz taýýar. Dükanda satyja görkeziň.";
+  } catch (error) {
+    document.getElementById("status").innerText =
+      "Ýalňyşlyk: " + error.message;
+  }
+});
+
+async function logout() {
+  await auth.signOut();
+  location.reload();
 }
 </script>
 
