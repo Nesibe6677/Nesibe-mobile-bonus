@@ -6,62 +6,87 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nesibe Mobile Bonus</title>
 <link rel="stylesheet" href="style.css">
+<style>
+#reader { width:100%; max-width:400px; margin:15px auto; }
+</style>
 </head>
 <body>
 
 <header>
-    <h1>NESIBE MOBILE</h1>
-    <p>PREMIUM BONUS ULGAMY</p>
+<h1>NESIBE MOBILE</h1>
+<p>PREMIUM BONUS ULGAMY</p>
 </header>
 
 <main>
 <section id="login">
-    <h2>Satyjy girişi</h2>
-    <input type="email" id="username" placeholder="Email">
-    <input type="password" id="password" placeholder="Parol">
-    <button onclick="login()">Ulgama gir</button>
+<h2>Satyjy girişi</h2>
+<input type="email" id="username" placeholder="Email">
+<input type="password" id="password" placeholder="Parol">
+<button onclick="login()">Ulgama gir</button>
 </section>
 
 <section id="dashboard" style="display:none;">
-    <h2>Müşderi bonuslary</h2>
+<h2>Müşderi bonuslary</h2>
 
-    <input type="tel" id="phone" placeholder="Müşderiniň telefon belgisi">
+<button onclick="startScanner()">QR bilen müşderini tap</button>
+<div id="reader"></div>
 
-    <h3>Bonus goş</h3>
-    <div id="points">
-        <button onclick="addPoints(20)">20 manat</button>
-        <button onclick="addPoints(30)">30 manat</button>
-        <button onclick="addPoints(40)">40 manat</button>
-        <button onclick="addPoints(50)">50 manat</button>
-        <button onclick="addPoints(60)">60 manat</button>
-        <button onclick="addPoints(70)">70 manat</button>
-        <button onclick="addPoints(80)">80 manat</button>
-        <button onclick="addPoints(100)">100 manat</button>
-    </div>
+<input type="tel" id="phone" placeholder="Müşderiniň telefon belgisi">
 
-    <h3>Müşderiniň ballary</h3>
-    <button onclick="showPoints()">Ballary görkez</button>
+<h3>Bonus goş</h3>
+<div id="points">
+<button onclick="addPoints(20)">20 manat</button>
+<button onclick="addPoints(30)">30 manat</button>
+<button onclick="addPoints(40)">40 manat</button>
+<button onclick="addPoints(50)">50 manat</button>
+<button onclick="addPoints(60)">60 manat</button>
+<button onclick="addPoints(70)">70 manat</button>
+<button onclick="addPoints(80)">80 manat</button>
+<button onclick="addPoints(100)">100 manat</button>
+</div>
 
-    <h3>Mugt sowgatlar</h3>
-    <button onclick="redeem('glass')">Mugt gorag aýnasy</button>
-    <button onclick="redeem('case')">Mugt çehol</button>
+<h3>Müşderiniň ballary</h3>
+<button onclick="showPoints()">Ballary görkez</button>
 
-    <p id="result" style="white-space:pre-line;"></p>
+<h3>Mugt sowgatlar</h3>
+<button onclick="redeem('glass')">Mugt gorag aýnasy</button>
+<button onclick="redeem('case')">Mugt çehol</button>
 
-    <button onclick="logout()">Ulgamdan çyk</button>
+<p id="result" style="white-space:pre-line;"></p>
+<button onclick="logout()">Ulgamdan çyk</button>
 </section>
 </main>
 
-<footer>
-    <p>NESIBE MOBILE © 2026</p>
-</footer>
+<footer>NESIBE MOBILE © 2026</footer>
 
+<script src="https://unpkg.com/html5-qrcode"></script>
 <script src="script.js"></script>
 
 <script>
+let scanner = null;
+
+async function startScanner() {
+    try {
+        if (!scanner) scanner = new Html5Qrcode("reader");
+
+        await scanner.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 220, height: 220 } },
+            async (decodedText) => {
+                await scanner.stop();
+                document.getElementById("phone").value = decodedText.trim();
+                document.getElementById("reader").innerHTML = "";
+                alert("Müşderi tapyldy: " + decodedText);
+                await showPoints();
+            }
+        );
+    } catch (error) {
+        alert("Kamera açylmady. Kameranyň rugsadyny barlaň.");
+    }
+}
+
 async function showPoints() {
     const phone = document.getElementById("phone").value.trim();
-
     if (!phone) {
         alert("Telefon belgisini giriziň!");
         return;
@@ -83,7 +108,6 @@ async function showPoints() {
 
 async function redeem(type) {
     const phone = document.getElementById("phone").value.trim();
-
     if (!phone) {
         alert("Telefon belgisini giriziň!");
         return;
