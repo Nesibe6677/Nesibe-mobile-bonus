@@ -124,9 +124,9 @@ async function sendCode() {
     }
 
     recaptchaVerifier = new firebase.auth.RecaptchaVerifier(
-  auth,
   "recaptcha-container",
-  { size: "normal" }
+  { size: "normal" },
+  auth
 );
 
     await recaptchaVerifier.render();
