@@ -4,61 +4,68 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nesibe Mobile — Müşderi</title>
+<title>Nesibe Mobile Bonus</title>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
 <style>
 body {
-  margin:0;
-  padding:25px 15px;
-  font-family:Arial,sans-serif;
-  background:#101522;
-  color:white;
-  text-align:center;
+  margin: 0;
+  padding: 25px 15px;
+  font-family: Arial, sans-serif;
+  background: #101522;
+  color: white;
+  text-align: center;
 }
 .card {
-  max-width:420px;
-  margin:30px auto;
-  padding:25px 18px;
-  background:#20283a;
-  border-radius:20px;
+  max-width: 420px;
+  margin: 30px auto;
+  padding: 25px 18px;
+  background: #20283a;
+  border-radius: 20px;
 }
-h1 {color:#f3c76a;}
+h1 { color: #f3c76a; }
 input {
-  box-sizing:border-box;
-  width:100%;
-  padding:15px;
-  margin:10px 0;
-  border-radius:10px;
-  border:1px solid #777;
-  font-size:17px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 15px;
+  margin: 10px 0;
+  border-radius: 10px;
+  border: 1px solid #777;
+  font-size: 17px;
 }
 button {
-  width:100%;
-  padding:15px;
-  margin:8px 0;
-  border:0;
-  border-radius:10px;
-  background:#e9bd62;
-  color:#171717;
-  font-size:17px;
-  font-weight:bold;
+  width: 100%;
+  padding: 15px;
+  margin: 8px 0;
+  border: 0;
+  border-radius: 10px;
+  background: #e9bd62;
+  color: #171717;
+  font-size: 17px;
+  font-weight: bold;
 }
 #qr {
-  display:flex;
-  justify-content:center;
-  background:white;
-  padding:15px;
-  width:max-content;
-  margin:20px auto;
-  border-radius:12px;
+  display: flex;
+  justify-content: center;
+  background: white;
+  padding: 15px;
+  width: max-content;
+  margin: 20px auto;
+  border-radius: 12px;
 }
-#account {display:none;}
-#status {white-space:pre-line;color:#ffd780;}
+#account { display: none; }
+#status {
+  white-space: pre-line;
+  color: #ffd780;
+  overflow-wrap: anywhere;
+}
 </style>
 </head>
+
 <body>
 
 <h1>NESIBE MOBILE</h1>
@@ -67,15 +74,22 @@ button {
 <div class="card" id="login">
   <h2>Müşderi girişi</h2>
   <p>Telefon belgiňizi halkara formatda ýazyň.</p>
-  <input id="phone" type="tel" placeholder="+993..." autocomplete="tel">
+
+  <input id="phone" type="tel"
+    placeholder="+993..." autocomplete="tel">
+
   <div id="recaptcha-container"></div>
-  <button onclick="sendCode()">SMS kod iber</button>
+
+  <button id="sendButton" onclick="sendCode()">
+    SMS kod iber
+  </button>
 
   <div id="verify" style="display:none;">
-    <input id="smsCode" type="text" inputmode="numeric"
-      placeholder="SMS kody">
+    <input id="smsCode" type="text"
+      inputmode="numeric" placeholder="SMS kody">
     <button onclick="verifyCode()">Tassyklamak</button>
   </div>
+
   <p id="status"></p>
 </div>
 
@@ -100,7 +114,7 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
-console.log(firebase.app().options.apiKey);
+
 const auth = firebase.auth();
 const db = firebase.firestore();
 
@@ -110,12 +124,16 @@ let recaptchaVerifier = null;
 async function sendCode() {
   const phone = document.getElementById("phone").value.trim();
   const status = document.getElementById("status");
+  const button = document.getElementById("sendButton");
 
   if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
-    status.innerText = "Ýalňyşlyk: " + error.code + " — " + error.message;
+    status.innerText =
+      "Telefon belgisini +993... görnüşinde ýazyň.";
+    return;
   }
 
   try {
+    button.disabled = true;
     status.innerText = "SMS iberilýär...";
 
     if (recaptchaVerifier) {
@@ -123,10 +141,10 @@ async function sendCode() {
     }
 
     recaptchaVerifier = new firebase.auth.RecaptchaVerifier(
-  "recaptcha-container",
-  { size: "normal" },
-  auth
-);
+      "recaptcha-container",
+      { size: "normal" },
+      auth
+    );
 
     await recaptchaVerifier.render();
 
@@ -137,28 +155,36 @@ async function sendCode() {
 
     document.getElementById("verify").style.display = "block";
     status.innerText = "SMS kody iberildi. Kody giriziň.";
+
   } catch (error) {
-    status.innerText = "Ýalňyşlyk: " + error.code + " — " + error.message;
+    status.innerText =
+      "Ýalňyşlyk: " + error.code + " — " + error.message;
+
+    if (recaptchaVerifier) {
+      recaptchaVerifier.clear();
+      recaptchaVerifier = null;
+    }
+  } finally {
+    button.disabled = false;
   }
 }
 
 async function verifyCode() {
   const code = document.getElementById("smsCode").value.trim();
+  const status = document.getElementById("status");
 
   if (!confirmationResult || !code) {
-    document.getElementById("status").innerText =
-      "SMS koduny giriziň.";
+    status.innerText = "SMS koduny giriziň.";
     return;
   }
 
   try {
-    document.getElementById("status").innerText =
-      "Tassyklanylýar...";
-
+    status.innerText = "Tassyklanylýar...";
     await confirmationResult.confirm(code);
+
   } catch (error) {
-    document.getElementById("status").innerText =
-      "Kod nädogry ýa-da möhleti geçdi. Täzeden synanyşyň.";
+    status.innerText =
+      "Ýalňyşlyk: " + error.code + " — " + error.message;
   }
 }
 
@@ -197,7 +223,7 @@ auth.onAuthStateChanged(async (user) => {
 
   } catch (error) {
     document.getElementById("status").innerText =
-      "Ýalňyşlyk: " + error.message;
+      "Ýalňyşlyk: " + error.code + " — " + error.message;
   }
 });
 
