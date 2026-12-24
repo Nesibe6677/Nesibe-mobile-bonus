@@ -138,7 +138,7 @@ async function sendCode() {
     document.getElementById("verify").style.display = "block";
     status.innerText = "SMS kody iberildi. Kody giriziň.";
   } catch (error) {
-    status.innerText = "Ýalňyşlyk: " + error.message;
+    status.innerText = "Ýalňyşlyk: " + error.code + " — " + error.message;
   }
 }
 
